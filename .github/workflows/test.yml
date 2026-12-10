@@ -3,14 +3,23 @@ on:
   pull_request:
   push:
     branches:
-      - master
+      - main
       - 'releases/*'
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v1
-    - run: |
-        yarn
-        yarn all
+    - uses: actions/checkout@v5
+    - uses: pnpm/action-setup@v4
+    - uses: actions/setup-node@v5
+      with:
+        node-version: 24
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+    - run: pnpm run build
+    - run: pnpm run format-check
+    - run: pnpm run lint
+    - run: pnpm run pack
+    - name: Check dist is up to date
+      run: git diff --exit-code dist
